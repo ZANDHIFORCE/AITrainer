@@ -1,102 +1,112 @@
 # AI Trainer
 
-**스쿼트 사진 한 장으로 자세와 그 이유를 알려주는 Flask 서비스**
+**스쿼트 사진 한 장으로 자세를 분류하고 판단 근거를 설명하는 Flask 서비스**
 
-조동휘 · MediaPipe와 GPT-4o 비교 실험, 예시 사진과 프롬프트 개선, 웹 서비스 구현
+**조동휘 · 웹 구현**　Flask 라우트 설계, 분석 스크립트 실행과 결과 화면 연결<br>**담당 실험**　MediaPipe와 GPT-4o 비교, 예시 사진과 프롬프트 개선<br>
+경희대학교 졸업 프로젝트 · 2024.09 – 2025.02<br>[Flask 라우트](https://github.com/ZANDHIFORCE/AITrainer/blob/main/web/app.py) · [실행 안내](https://github.com/ZANDHIFORCE/AITrainer/blob/main/docs/SETUP.md) · [논문 PDF](https://github.com/ZANDHIFORCE/AITrainer/blob/main/docs/reports/AI%20Trainer%20for%20Fitness%20Beginner_조동휘.pdf)
 
-[졸업논문](https://github.com/ZANDHIFORCE/AITrainer/blob/96578fadabf6a7f11b7b7e37face0dd6f0dbac13/docs/reports/AI%20Trainer%20for%20Fitness%20Beginner_조동휘.pdf) · [평가 데이터](https://github.com/ZANDHIFORCE/AITrainer/blob/96578fadabf6a7f11b7b7e37face0dd6f0dbac13/docs/evaluation/Model_evaluation_result.xlsx) · [Flask 코드](https://github.com/ZANDHIFORCE/AITrainer/blob/96578fadabf6a7f11b7b7e37face0dd6f0dbac13/web/app.py) · [실행 방법](https://github.com/ZANDHIFORCE/AITrainer/blob/96578fadabf6a7f11b7b7e37face0dd6f0dbac13/docs/SETUP.md)
+<a href="docs/assets/screenshots/결과화면.jpg"><picture>
+  <source media="(max-width: 700px)" srcset="docs/assets/readme/service-mobile.png">
+  <img src="docs/assets/readme/service.png" width="916" alt="개발 당시 웹 결과 화면. 스쿼트 깊이가 부족하다고 판정하고 이유를 설명한 사례 · Flask에서 URL을 받아 예시 20장과 함께 보내고 분류와 이유를 표시합니다.">
+</picture></a>
 
-## 예시 사진이 만든 F1 차이
+*개발 당시 웹 화면과 현재 코드의 처리 순서입니다. 클릭하면 원본을 볼 수 있습니다.*
 
-스쿼트 사진 40장을 고정하고 질문 언어, 시스템 지시, 예시 사진을 하나씩 바꿨습니다. 세 조건 중 **이전 예시 사진을 다시 사용했을 때** 평균 F1이 0.8292에서 0.6964로 가장 크게 떨어졌습니다.
+## Flask에서 세 요청을 처리하는 방법
 
-<a href="docs/assets/research/fig24.png">
-<picture>
-  <source media="(max-width: 700px)" srcset="docs/assets/research/study-380.png">
-  <img src="docs/assets/research/study-916.png" width="916" alt="논문 그림 24. 최종 설정의 평균 F1 0.8292에서 이전 예시 사용 시 0.6964로 0.1328 하락. 한국어 질문은 0.7749, 시스템 지시 제거는 0.7830.">
-</picture>
-</a>
+사진 분석과 식단 생성은 각각 별도의 Python 스크립트를 실행합니다. 운동 강도는 외부 API 없이 입력값으로 계산합니다.
 
-*논문 6쪽 그림 24 · 강조한 두 값은 최종 설정과 이전 예시의 평균 F1입니다.*
+<a href="https://github.com/ZANDHIFORCE/AITrainer/blob/main/web/app.py"><picture>
+  <source media="(max-width: 700px)" srcset="docs/assets/readme/routes-mobile.png">
+  <img src="docs/assets/readme/routes.png" width="916" alt="Flask에서 자세 분석은 GPT-4o, 운동 강도는 로컬 계산, 식단 제안은 GPT-4o-mini로 처리합니다.">
+</picture></a>
 
-실험 코드　[최종 설정](https://github.com/ZANDHIFORCE/AITrainer/blob/96578fadabf6a7f11b7b7e37face0dd6f0dbac13/experiments/gpt/experiment_05_improved_chatgpt.py) · [이전 예시](https://github.com/ZANDHIFORCE/AITrainer/blob/96578fadabf6a7f11b7b7e37face0dd6f0dbac13/experiments/gpt/experiment_03_old_training_set_chatgpt.py) · [한국어 질문](https://github.com/ZANDHIFORCE/AITrainer/blob/96578fadabf6a7f11b7b7e37face0dd6f0dbac13/experiments/gpt/experiment_02_korean_chatgpt.py) · [시스템 지시 제거](https://github.com/ZANDHIFORCE/AITrainer/blob/96578fadabf6a7f11b7b7e37face0dd6f0dbac13/experiments/gpt/experiment_04_role_removed_chatgpt.py)
+[Flask 라우트](https://github.com/ZANDHIFORCE/AITrainer/blob/main/web/app.py) · [자세 분석](https://github.com/ZANDHIFORCE/AITrainer/blob/main/web/posture_analysis.py) · [식단 생성](https://github.com/ZANDHIFORCE/AITrainer/blob/main/web/diet_advice.py)
 
 <details>
-<summary>평가 방법과 실제 실행 기록 보기</summary>
+<summary>운동 강도 계산과 식단 입력 화면 보기</summary>
 
-자세 네 유형별로 10장을 묶어 GPT-4o에 보냈습니다. 질문을 한국어로 바꿨을 때 평균 F1은 0.7749, 시스템 지시를 제거했을 때는 0.7830이었습니다. 웹에서 한 장씩 분석할 때의 성능은 별도로 측정하지 않았습니다.
+남성, 체중 70kg, 키 175cm, 골격근량 30kg을 입력해 `Beginner`와 `52.50 kg`이 표시되는지 확인했습니다. 이 값은 계산 경로를 확인하기 위한 예시입니다.
 
-가동 범위가 부족한 사진 10장에 대한 응답입니다. 3번 사진은 이전 예시를 썼을 때 올바르게 분류했지만, 최종 설정에서는 올바른 자세(Right Form)로 잘못 판단했습니다.
+<a href="docs/assets/readme/intensity.png"><img src="docs/assets/readme/intensity.png" width="380" alt="운동 강도 계산 입력"></a>
 
-**이전 예시** · [전체 출력](https://github.com/ZANDHIFORCE/AITrainer/blob/96578fadabf6a7f11b7b7e37face0dd6f0dbac13/docs/evaluation/Output_results_for_each_model/OldData_ChatGPT_결과.jpg)
+<a href="docs/assets/readme/calculate.png"><img src="docs/assets/readme/calculate.png" width="380" alt="Flask 계산 결과 52.50 kg"></a>
 
-![이전 예시를 사용했을 때 3번 사진의 응답은 Shallow Squat](docs/assets/research/OldData.png)
+골격근량과 보유 식재료를 입력하는 화면입니다. 식단 응답은 이번에 호출하지 않았습니다.
 
-**최종 설정** · [전체 출력](https://github.com/ZANDHIFORCE/AITrainer/blob/96578fadabf6a7f11b7b7e37face0dd6f0dbac13/docs/evaluation/Output_results_for_each_model/Improved_ChatGPT_결과.jpg)
-
-![최종 설정에서 3번 사진의 응답은 Right Form](docs/assets/research/Improved.png)
-
-[한국어 질문 출력](https://github.com/ZANDHIFORCE/AITrainer/blob/96578fadabf6a7f11b7b7e37face0dd6f0dbac13/docs/evaluation/Output_results_for_each_model/Kor_ChatGPT_결과.jpg) · [시스템 지시 제거 출력](https://github.com/ZANDHIFORCE/AITrainer/blob/96578fadabf6a7f11b7b7e37face0dd6f0dbac13/docs/evaluation/Output_results_for_each_model/NoRole_ChatGPT_결과.jpg)
+<a href="docs/assets/readme/diet.png"><img src="docs/assets/readme/diet.png" width="380" alt="식단 입력 폼"></a>
 
 </details>
 
-## 자세별로 달랐던 두 모델의 강점
+## GPT에 자세별 예시를 넣은 이유
 
-예시 없이 GPT-4o에 질문했을 때 평균 F1은 0.50이었습니다. 예시를 추가하니 0.69로 올랐지만 MediaPipe의 0.73보다 낮았습니다. 예시 사진과 프롬프트를 조정한 뒤에는 **평균 F1이 0.83**으로 올라 웹 서비스에 GPT-4o를 적용했습니다.
+처음에는 GPT-4o에 사진만 보여 주고 분류를 요청했습니다. 관절 좌표를 쓰는 MediaPipe보다 평균 F1이 낮았습니다. 네 자세를 구분하는 기준을 전달하려고 유형마다 예시를 5장씩 넣고, 사진과 지시문을 조정했습니다. 요청에 예시를 포함하는 방식으로 모델 가중치는 변경하지 않았습니다.
 
-| 평가 항목 | MediaPipe | 개선한 GPT-4o |
-| :--- | ---: | ---: |
-| 척추 정렬 문제 | 0.60 | **0.82** |
-| 가동 범위 부족 | **1.00** | 0.70 |
+<a href="https://github.com/ZANDHIFORCE/AITrainer/blob/main/docs/reports/AI%20Trainer%20for%20Fitness%20Beginner_조동휘.pdf"><picture>
+  <source media="(max-width: 700px)" srcset="docs/assets/readme/scores-mobile.png">
+  <img src="docs/assets/readme/scores.png" width="916" alt="네 유형의 평균 F1. MediaPipe 0.73, 예시 없는 GPT 0.50, 초기 예시 0.69, 최종 설정 0.83">
+</picture></a>
 
-*논문 그림 23 · 네 유형 중 두 유형의 F1을 발췌했습니다.*
+**웹에는 평균 F1이 가장 높았던 GPT-4o를 적용했습니다.** 척추 정렬 문제는 개선한 GPT가 0.82로 MediaPipe의 0.60보다 높았지만, 가동 범위 부족은 MediaPipe가 1.00으로 GPT의 0.70보다 높았습니다.
+
+### 예시 사진의 영향을 따로 확인한 실험
+
+최종 설정에서 질문 언어, 시스템 지시, 예시 사진을 하나씩 바꿨습니다. 평균 F1은 최종 설정에서 **0.8292**, 한국어 질문에서 0.7749, 시스템 지시를 뺐을 때 0.7830이었습니다. 이전 예시를 다시 썼을 때 **0.6964**로 가장 크게 떨어졌습니다.
+
+<a href="docs/assets/research/fig24.png"><img src="docs/assets/research/fig24.png" width="600" alt="논문 그림 24. 평균 F1은 최종 설정 0.8292, 한국어 0.7749, 시스템 지시 제거 0.7830, 이전 예시 0.6964"></a>
+
+*졸업논문 6쪽 그림 24 · 최종 설정의 0.8292를 위 그래프에서는 0.83으로 표시했습니다.*
 
 <details>
-<summary>모델별 세부 지표와 평가 방법</summary>
+<summary>평균이 올라도 놓친 사례 · 3번 사진</summary>
 
-무릎 모임, 가동 범위 부족, 척추 정렬 문제, 올바른 자세를 각각 10장씩 평가했습니다. 아래 표는 논문에 실린 소수 둘째 자리 수치입니다. 실행 간 변동과 다른 촬영 환경에서의 성능은 확인하지 않았습니다.
+가동 범위가 부족한 사진입니다. 이전 예시로는 맞혔지만 최종 설정에서는 올바른 자세로 잘못 분류했습니다.
 
-| 방식 | P | R | F1 | Acc. |
-| :--- | ---: | ---: | ---: | ---: |
-| MediaPipe Pose | 0.75 | 0.75 | 0.73 | 0.88 |
-| Plain GPT | 0.63 | 0.53 | 0.50 | 0.76 |
-| Trained GPT | 0.71 | 0.70 | 0.69 | 0.85 |
-| Improved GPT | 0.86 | 0.83 | 0.83 | 0.91 |
-
-- 논문 그림 14·16·19·22의 평균값입니다. P는 정밀도, R은 재현율, Acc.는 유형별 이진 분류 정확도의 평균입니다.
-- 논문에서 Trained는 요청에 예시를 넣는 few-shot prompting을 뜻합니다. 모델 가중치는 변경하지 않았습니다.
-- [평가 코드](https://github.com/ZANDHIFORCE/AITrainer/blob/96578fadabf6a7f11b7b7e37face0dd6f0dbac13/experiments/gpt/experiment_05_improved_chatgpt.py)는 유형별로 10장을 한 번에 전송합니다. 웹에서는 한 장씩 분석합니다.
+<a href="https://github.com/ZANDHIFORCE/AITrainer/blob/main/docs/evaluation/Output_results_for_each_model/Improved_ChatGPT_결과.jpg"><picture>
+  <source media="(max-width: 700px)" srcset="docs/assets/readme/example-mobile.png">
+  <img src="docs/assets/readme/example.png" width="916" alt="3번 응답이 Shallow Squat에서 Right Form으로 달라진 실제 출력">
+</picture></a>
 
 </details>
 
-## 웹에서 확인한 분석 결과
+<details>
+<summary>조건별 실험 코드와 실제 출력 보기</summary>
 
-사용자가 사진 URL을 입력하면 Flask가 유형별 예시 5장씩 총 20장과 사용자 사진을 GPT-4o에 보냅니다. 아래 사진에는 허벅지가 바닥과 평행해질 만큼 내려가지 않아 가동 범위가 부족하다는 설명이 붙었습니다.
+| 실험 코드 | 평균 F1 | 실행 화면 |
+|---|---:|---|
+| [최종 설정](https://github.com/ZANDHIFORCE/AITrainer/blob/main/experiments/gpt/experiment_05_improved_chatgpt.py) | 0.8292 | [출력 원본](https://github.com/ZANDHIFORCE/AITrainer/blob/main/docs/evaluation/Output_results_for_each_model/Improved_ChatGPT_결과.jpg) |
+| [이전 예시](https://github.com/ZANDHIFORCE/AITrainer/blob/main/experiments/gpt/experiment_03_old_training_set_chatgpt.py) | 0.6964 | [출력 원본](https://github.com/ZANDHIFORCE/AITrainer/blob/main/docs/evaluation/Output_results_for_each_model/OldData_ChatGPT_결과.jpg) |
+| [한국어 질문](https://github.com/ZANDHIFORCE/AITrainer/blob/main/experiments/gpt/experiment_02_korean_chatgpt.py) | 0.7749 | [출력 원본](https://github.com/ZANDHIFORCE/AITrainer/blob/main/docs/evaluation/Output_results_for_each_model/Kor_ChatGPT_결과.jpg) |
+| [시스템 지시 제거](https://github.com/ZANDHIFORCE/AITrainer/blob/main/experiments/gpt/experiment_04_role_removed_chatgpt.py) | 0.7830 | [출력 원본](https://github.com/ZANDHIFORCE/AITrainer/blob/main/docs/evaluation/Output_results_for_each_model/NoRole_ChatGPT_결과.jpg) |
 
-<a href="docs/assets/screenshots/결과화면.jpg"><img src="docs/assets/research/analysis.png" width="420" alt="실제 웹 화면. 허벅지가 바닥과 평행한 높이까지 내려가지 않아 가동 범위 부족으로 분류한 사례"></a>
+[평가 원본](https://github.com/ZANDHIFORCE/AITrainer/blob/main/docs/evaluation/Model_evaluation_result.xlsx) · [논문 PDF](https://github.com/ZANDHIFORCE/AITrainer/blob/main/docs/reports/AI%20Trainer%20for%20Fitness%20Beginner_조동휘.pdf)
 
-[Flask 요청 처리](https://github.com/ZANDHIFORCE/AITrainer/blob/96578fadabf6a7f11b7b7e37face0dd6f0dbac13/web/app.py) · [자세 분석](https://github.com/ZANDHIFORCE/AITrainer/blob/96578fadabf6a7f11b7b7e37face0dd6f0dbac13/web/posture_analysis.py) · [식단 제안](https://github.com/ZANDHIFORCE/AITrainer/blob/96578fadabf6a7f11b7b7e37face0dd6f0dbac13/web/diet_advice.py)
+</details>
 
-## 실행 및 연구 자료
+평가 사진은 무릎 모임, 가동 범위 부족, 척추 정렬 문제, 올바른 자세 각 10장입니다. 모든 조건에서 같은 40장을 사용했고 GPT에는 같은 유형 10장씩 보냈습니다. 웹의 단건 분석 성능과 다른 촬영 조건에서의 성능은 측정하지 않았습니다.
 
-[설치 및 실행 방법](https://github.com/ZANDHIFORCE/AITrainer/blob/96578fadabf6a7f11b7b7e37face0dd6f0dbac13/docs/SETUP.md) · [검증 범위](https://github.com/ZANDHIFORCE/AITrainer/blob/96578fadabf6a7f11b7b7e37face0dd6f0dbac13/docs/VALIDATION.md)
+### 검증 범위와 다음 과제
+
+메뉴와 자세·강도·식단 입력 화면 4개에서 HTTP 200을 확인했습니다. 자세와 식단은 외부 스크립트 실행을 모의 처리해 입력 인자와 성공·실패 시 화면 출력을 확인했습니다. 실제 AI 호출과 논문 수치 재계산은 진행하지 않았습니다.
+
+외부 스크립트를 동기로 실행해 응답을 기다립니다. 스크립트가 오류 코드로 종료하면 오류 문구가 화면에 그대로 노출되고 HTTP 200이 반환됩니다. 다음 개선 과제는 타임아웃 설정, 입력 URL 검증, 사용자 안내와 내부 오류 로그 분리입니다.
+
+## 실행과 연구 자료
 
 <details>
-<summary>프로젝트 구조와 남은 과제</summary>
+<summary>로컬 실행 방법</summary>
 
-```text
-web/                  Flask 서버, 분석 스크립트, 화면 템플릿
-experiments/gpt/      GPT 설정별 실험
-experiments/mediapipe/ 관절 좌표 기반 분석
-data/                 기존 예시와 개선한 예시 이미지
-docs/                 평가 기록, 논문, 발표 자료, 실행 안내
+가상환경을 활성화한 뒤 저장소 루트에서 실행합니다. AI 기능에는 환경변수 `OPENAI_API_KEY`가 필요합니다.
+
+```bash
+python -m pip install -r requirements.txt
+python web/app.py
 ```
 
-외부 API를 동기로 호출하며 매번 예시 사진을 함께 전송합니다. 응답 시간과 비용 측정, 타임아웃 처리, 이미지 URL 검증과 실패 안내가 남아 있습니다. 운동·식단 제안은 연구용이며 개인별 진단 정확도를 검증하지 않았습니다.
+[로컬 서버](http://127.0.0.1:5000/) · [실행 안내](https://github.com/ZANDHIFORCE/AITrainer/blob/main/docs/SETUP.md) · [기존 검증 기록](https://github.com/ZANDHIFORCE/AITrainer/blob/main/docs/VALIDATION.md)
 
 </details>
 
-**초보를 위한 AI 피트니스 트레이너** · AI Trainer for Fitness Beginner<br>
-경희대학교 컴퓨터공학과 · 공동 저자 조동휘, 성무진
-
-[논문 PDF](https://github.com/ZANDHIFORCE/AITrainer/blob/96578fadabf6a7f11b7b7e37face0dd6f0dbac13/docs/reports/AI%20Trainer%20for%20Fitness%20Beginner_조동휘.pdf) · [발표 자료](https://github.com/ZANDHIFORCE/AITrainer/blob/96578fadabf6a7f11b7b7e37face0dd6f0dbac13/docs/reports/AI%20Trainer%20for%20Fitness%20Beginner_조동휘.pptx) · [평가 원본 Excel](https://github.com/ZANDHIFORCE/AITrainer/blob/96578fadabf6a7f11b7b7e37face0dd6f0dbac13/docs/evaluation/Model_evaluation_result.xlsx) · [GitHub 저장소](https://github.com/ZANDHIFORCE/AITrainer)
+**초보를 위한 AI 피트니스 트레이너**<br>
+경희대학교 컴퓨터공학과 · 공동 저자 조동휘, 성무진<br>
+[논문 PDF](https://github.com/ZANDHIFORCE/AITrainer/blob/main/docs/reports/AI%20Trainer%20for%20Fitness%20Beginner_조동휘.pdf) · [발표 자료](https://github.com/ZANDHIFORCE/AITrainer/blob/main/docs/reports/AI%20Trainer%20for%20Fitness%20Beginner_조동휘.pptx) · [평가 원본](https://github.com/ZANDHIFORCE/AITrainer/blob/main/docs/evaluation/Model_evaluation_result.xlsx)
