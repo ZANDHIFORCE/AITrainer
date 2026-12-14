@@ -81,28 +81,50 @@
 
 평가 사진은 무릎 모임, 가동 범위 부족, 척추 정렬 문제, 올바른 자세 각 10장입니다. 모든 조건에서 같은 40장을 사용했고 GPT에는 같은 유형 10장씩 보냈습니다. 웹의 단건 분석 성능과 다른 촬영 조건에서의 성능은 측정하지 않았습니다.
 
-## 검증 범위와 다음 과제
+<a id="project-structure"></a>
 
-메뉴와 자세·강도·식단 입력 화면 4개에서 HTTP 200을 확인했습니다. 자세와 식단은 외부 스크립트 실행을 모의 처리해 입력 인자와 성공·실패 시 화면 출력을 확인했습니다. 실제 AI 호출과 논문 수치 재계산은 진행하지 않았습니다.
+## 📂 프로젝트 구조
 
-**남은 과제**　외부 스크립트를 동기로 실행해 응답을 기다립니다. 스크립트가 오류 코드로 종료하면 오류 문구가 화면에 그대로 노출되고 HTTP 200이 반환됩니다. 다음 개선 과제는 타임아웃 설정, 입력 URL 검증, 사용자 안내와 내부 오류 로그 분리입니다.
+주요 파일 기준
 
-## 실행과 연구 자료
-
-<details>
-<summary>로컬 실행 방법</summary>
-
-가상환경을 활성화한 뒤 저장소 루트에서 실행합니다. AI 기능에는 환경변수 `OPENAI_API_KEY`가 필요합니다.
-
-```bash
-python -m pip install -r requirements.txt
-python web/app.py
+```text
+AITrainer/
+├── web/  # Flask 웹 서비스
+│   ├── app.py  # 요청 처리·운동 강도 계산
+│   ├── posture_analysis.py  # GPT-4o 자세 분류·설명
+│   ├── diet_advice.py  # GPT-4o-mini 식단 제안
+│   └── templates/  # 입력 폼·결과 화면
+├── experiments/  # 자세 분류 비교 실험
+│   ├── mediapipe/  # 관절 좌표 기반 분석
+│   └── gpt/  # 예시 사진·프롬프트 조건별 평가
+├── data/  # 자세별 예시·평가 사진
+├── requirements.txt  # 웹 서비스 의존성
+└── docs/  # 실행 안내·검증 기록·연구 자료
 ```
 
-[로컬 서버](http://127.0.0.1:5000/) · [실행 안내](https://github.com/ZANDHIFORCE/AITrainer/blob/main/docs/SETUP.md) · [기존 검증 기록](https://github.com/ZANDHIFORCE/AITrainer/blob/main/docs/VALIDATION.md)
+- 웹에서는 사진 한 장을 분석하고, GPT 비교 실험에서는 같은 자세 유형의 사진 10장을 한 번에 평가합니다.
+- `data/squat/`과 `data/legacy_squat/`에 개선한 예시와 이전 예시를 구분해 보관합니다.
 
-</details>
+## 실행과 검증
+
+- [실행 안내](docs/SETUP.md)에서 가상환경 설정, `OPENAI_API_KEY` 등록, Flask 실행 방법을 확인할 수 있습니다.
+- [검증 기록](docs/VALIDATION.md)에는 메뉴와 입력 화면 4개의 HTTP 200 응답, 운동 강도 계산 결과가 담겨 있습니다.
+- 자세 분석과 식단 제안은 외부 스크립트 실행을 모의 처리해 입력값 전달과 성공·실패 시 화면 출력을 확인했습니다.
+
+## 현재 한계와 다음 개선
+
+- 외부 스크립트가 끝날 때까지 요청이 대기합니다. 호출 시간 제한과 이미지 URL 검증을 추가할 계획입니다.
+- 스크립트가 실패해도 HTTP 200을 반환하고 오류 문구를 화면에 표시합니다. 실패 상태 코드를 구분하고 사용자 안내와 내부 로그를 분리할 계획입니다.
+- 이번 검증에서는 실제 AI 호출과 논문 수치 재계산을 진행하지 않았습니다. 웹에서 사진 한 장씩 분석할 때의 성능과 응답 시간, 비용은 추가 측정이 필요합니다.
+
+## 프로젝트 자료
 
 **초보를 위한 AI 피트니스 트레이너**<br>
-경희대학교 컴퓨터공학과 · 공동 저자 조동휘, 성무진<br>
-[논문 PDF](https://github.com/ZANDHIFORCE/AITrainer/blob/main/docs/reports/AI%20Trainer%20for%20Fitness%20Beginner_조동휘.pdf) · [발표 자료](https://github.com/ZANDHIFORCE/AITrainer/blob/main/docs/reports/AI%20Trainer%20for%20Fitness%20Beginner_조동휘.pptx) · [평가 원본](https://github.com/ZANDHIFORCE/AITrainer/blob/main/docs/evaluation/Model_evaluation_result.xlsx)
+경희대학교 컴퓨터공학과 · 공동 저자 조동휘, 성무진
+
+| 자료 | 내용 |
+| :--- | :--- |
+| [졸업논문](docs/reports/AI%20Trainer%20for%20Fitness%20Beginner_조동휘.pdf) | 자세 분류 방식 비교와 Ablation Study |
+| [발표 자료](docs/reports/AI%20Trainer%20for%20Fitness%20Beginner_조동휘.pptx) | 프로젝트 개요와 연구 결과 |
+| [평가 원본](docs/evaluation/Model_evaluation_result.xlsx) | 모델별·실험 조건별 평가 수치 |
+| [실행 결과](docs/evaluation/Output_results_for_each_model/) | 모델별 분류 출력 캡처 |
